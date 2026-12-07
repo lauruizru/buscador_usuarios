@@ -11,11 +11,20 @@ function App() {
   const [resultado, setResultado] = useState([])
 
 
-  const CargarDatos = async () => {
+  const CargarDatos = async (parametros) => {
+
+
+
     if (CONFIG.use_server) {
 
       try {
-        const response = await fetch(`${CONFIG.server_url}`);
+        let infoquery
+        if (parametros=="all"){
+          infoquery = "?limit=" + CONFIG.num_items; //si queremos ver todos, ponemos limite en lo que buscamos
+        } else{
+          infoquery = "/search?q=" + query; //esto lo miro en la documentacion que me da dummyjson
+        }
+        const response = await fetch(`${CONFIG.server_url}${infoquery}`); //añado cuando hago el fetch los parámetros a tener en cuenta 
         if (response.status === 200) {
           const data = await response.json();
           setResultado(data.users);
@@ -47,7 +56,7 @@ return (
       onChange={(e) => setQuery(e.target.value)}></input>
 
     <p>
-      <button id="botonsearch" onClick={() => CargarDatos()}>
+      <button id="botonsearch" onClick={() => CargarDatos(query)}>
         Buscar </button>
       <button id="botonall" type="button"
         onClick={() => CargarDatos("all")}>Ver todos</button>
